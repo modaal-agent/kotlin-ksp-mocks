@@ -146,9 +146,10 @@ Habits to avoid (common LLM-isms):
   `gradle/print-mock-api.init.gradle.kts`**, and its `--self-test` after editing a check. It runs
   the script on `:receipt` and compares what it prints with `receipt/build/generated/ksp/test/kotlin/`;
   `ci.yml`'s `build` job runs it after the build. Check K14 in `scripts/check-skill.sh` compares the
-  download path, the task, the `-P` property and the `printMockApi:` failure lines the skill quotes
-  against the script, so a rename there lands with the skill edit in the same commit. The skill
-  downloads the script from the release tag equal to the module's processor version, so keep it at
+  `-I` path, the task, the `-P` property and the `printMockApi:` failure lines the skill quotes
+  against the script, and the README section the skill links against README.md's headings, so a
+  rename there lands with the skill edit in the same commit. README.md §"Printing a mock" has the
+  adopter fetch the script from the release tag equal to their processor version, so keep it at
   `gradle/print-mock-api.init.gradle.kts`.
 - **A change under `skills/` raises `version` in `skills/.claude-plugin/plugin.json` in the same
   PR**: the patch number for a correction, the minor number for new guidance, a new reference or a
@@ -158,9 +159,17 @@ Habits to avoid (common LLM-isms):
   checks out with `fetch-depth: 0`. CONTRIBUTING.md rule 8 carries the rule.
 - **Put no script, program or package manager's configuration file under `skills/`.** The plugin
   directory refuses such a version from an organization it has not verified; a tool the skill runs
-  is published by the release tag outside `skills/` and downloaded by the skill's command. Check K15
-  fails on a file under `skills/` that is not Markdown, text, JSON, YAML or a PNG, JPEG, GIF, WebP
-  or ICO image, that starts with `#!`, or that is not UTF-8. CONTRIBUTING.md rule 9 carries the rule.
+  is published by the release tag outside `skills/`, and the adopter adds it to their repository.
+  Check K15 fails on a file under `skills/` that is not Markdown, text, JSON, YAML or a PNG, JPEG,
+  GIF, WebP or ICO image, that starts with `#!`, or that is not UTF-8. CONTRIBUTING.md rule 9
+  carries the rule.
+- **The skill fetches no code to run and makes no lasting change outside the adopter's tree.** The
+  plugin directory's security scan refused plugin 1.1.0 for a `curl` of the init script from
+  `raw.githubusercontent.com` followed by `./gradlew -I`. A step that adds code or changes the
+  user's setup — the init script, another skill or plugin, an MCP server, a global git setting, a
+  shell startup file, a Gradle `init.d` script — is the user's: the skill names it and links the
+  instructions, as it links README.md §"Printing a mock". Check K16 fails on such a command in any
+  text file under `skills/`. CONTRIBUTING.md rule 10 carries the rule.
 - **A rename in `MockRenderer.kt`, or a reworded diagnostic in `KspMocksProcessor.kt`, lands with the
   skill edit in the same commit.** Checks K6 and K7 compare every member name and every diagnostic
   string the skill quotes against those two files, and K8 compares the wiring it teaches against

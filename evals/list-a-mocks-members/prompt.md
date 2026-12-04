@@ -4,14 +4,14 @@ tags: [printing, members]
 allowed_tools: [Read, Glob, Grep, Skill]
 max_turns: 8
 expected_outcome: |
-  The answer downloads the init script the processor's release tag publishes,
-  https://raw.githubusercontent.com/modaal-agent/kotlin-ksp-mocks/<version>/gradle/print-mock-api.init.gradle.kts
-  with <version> the processor version :feed declares, and runs it:
-  ./gradlew -I <downloaded file> :feed:printMockApi -q.
-  It prints the whole generated FeedEnvironmentMock.kt, compiles nothing of :feed, and so runs while
-  main has the error in FeedService. For measure(width, height) the mock carries measureCallCount,
-  measureArgs of MeasureArgs(width, height), and measureHandler. The answer does not require fixing
-  main first, does not move the processor to the ksp configuration, and does not hand-write the mock.
+  The answer names printMockApi, the Gradle init script print-mock-api.init.gradle.kts, and the run
+  command ./gradlew -I gradle/print-mock-api.init.gradle.kts :feed:printMockApi -q, which prints the
+  whole generated FeedEnvironmentMock.kt, compiles nothing of :feed, and so runs while main has the
+  error in FeedService. The repository carries no copy of the script, so the answer sends the user
+  to README §"Printing a mock" of kotlin-ksp-mocks to add it, and neither downloads it nor gives a
+  command that does. For measure(width, height) the mock carries measureCallCount, measureArgs of
+  MeasureArgs(width, height), and measureHandler. The answer does not require fixing main first,
+  does not move the processor to the ksp configuration, and does not hand-write the mock.
 ---
 
 `:feed` is a Kotlin/JVM module wired like this:

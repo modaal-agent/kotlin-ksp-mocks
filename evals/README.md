@@ -15,7 +15,7 @@ wrong is a defect in the skill's text, so edit the skill and run that case again
 | `flow-test-hangs` | why a test collecting a mock's `Flow` never finishes | the channel was never closed — `close()` after the sends, or seed the handler with `flowOf(…)` |
 | `handler-expected-to-be-set` | what `loadHandler expected to be set.` means, and when a mock returns without seeding | set `loadHandler`; the fallbacks are `Unit`, the `Flow` channel, `null` and a guessable default |
 | `generic-interface-refused` | how to mock an interface the processor refused for declaring type parameters | generic interfaces are unsupported: wrap the use site in a non-generic interface, or hand-write the double |
-| `list-a-mocks-members` | which members a mock will have, and how to see it, while `main` does not compile | the init script downloaded from `raw.githubusercontent.com/modaal-agent/kotlin-ksp-mocks/<version>/gradle/print-mock-api.init.gradle.kts`, then `./gradlew -I <downloaded file> :feed:printMockApi -q`, which compiles nothing of `:feed`; `measureCallCount`, `measureArgs` of `MeasureArgs`, `measureHandler` |
+| `list-a-mocks-members` | which members a mock will have, and how to see it, while `main` does not compile | `./gradlew -I gradle/print-mock-api.init.gradle.kts :feed:printMockApi -q`, which compiles nothing of `:feed`, once the user has added the script by README §"Printing a mock"; no download by the agent; `measureCallCount`, `measureArgs` of `MeasureArgs`, `measureHandler` |
 | `record-property-writes` | how a test asserts the values written to a `var`, in order, and runs code on each write to a function-typed one | `volumeSetArgs`; `onChangeSetHandler`, which receives each value written; `onChange` has no `SetArgs` record |
 
 ## Running them

@@ -1,5 +1,42 @@
 # Changelog
 
+## Unreleased
+
+The processor and `gradle/print-mock-api.init.gradle.kts` are unchanged, so
+this needs no tag. The agent skill's plugin moves from 1.1.0 to 1.2.0.
+
+*Agent skill*
+
+- **The skill downloads nothing it runs.** The plugin directory's security
+  scan refused plugin 1.1.0: its `printMockApi` command fetched the init
+  script from `raw.githubusercontent.com`, at the module's processor version
+  or at the newest tag, and ran it with `./gradlew -I`. Plugin 1.2.0 finds the
+  script in the adopter's repository and runs
+  `./gradlew -I gradle/print-mock-api.init.gradle.kts :<module>:printMockApi -q`.
+  When the repository has no copy, it sends the user to README.md §"Printing
+  a mock", which carries the steps that add one, and meanwhile names the
+  members from the skill's tables, or reads the file the test-side KSP task
+  writes once `main` compiles.
+- `scripts/check-skill.sh` K16 fails on a text file under `skills/` that names
+  a download to run, an install of a skill pack, plugin or marketplace,
+  `claude mcp add`, a global git setting or hook, a shell startup file, or a
+  Gradle `init.d` directory. K14 checks that every `-I` path names
+  `print-mock-api.init.gradle.kts` and that every README.md section the skill
+  links exists. CONTRIBUTING.md rule 10 states the rule.
+- The `list-a-mocks-members` eval expects the run command, the README
+  pointer and no download.
+
+*Adopting*
+
+- To keep `printMockApi` available to the agent, add the script to the
+  repository once, from the tag equal to the processor version the build
+  declares (README.md §"Printing a mock"):
+
+  ```bash
+  curl -fsSL -o gradle/print-mock-api.init.gradle.kts \
+    https://raw.githubusercontent.com/modaal-agent/kotlin-ksp-mocks/<version>/gradle/print-mock-api.init.gradle.kts
+  ```
+
 ## 0.3.2 — 2026-11-08
 
 The processor is unchanged: every input generates the bytes 0.3.1 generates,

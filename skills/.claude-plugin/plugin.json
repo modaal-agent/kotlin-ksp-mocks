@@ -1,6 +1,6 @@
 {
   "name": "kotlin-ksp-mocks",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Wire the dev.modaal mocks-processor KSP processor into a Gradle module and use the mocks it generates for Kotlin interfaces. Carries the kotlin-ksp-mocks skill.",
   "author": {
     "name": "Modaal.dev",

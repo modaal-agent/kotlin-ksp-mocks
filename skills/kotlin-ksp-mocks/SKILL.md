@@ -135,20 +135,20 @@ constructor-seeded — give the constructor a `MutableStateFlow` or a `Channel` 
 
 ## Print a mock before writing a test against it
 
+`printMockApi`, a Gradle init script the user adds to the repository, prints `// <fqn>` and the
+whole generated `<Interface>Mock.kt` for each interface in `kspMocksTargets`. It edits no build
+file, compiles nothing of the module, and runs while `main` does not compile;
+`-PmockApiTargets=<fqn>,<fqn>` prints interfaces not listed yet. Pass `-I` the path `find` prints:
+
 ```bash
-INIT="${TMPDIR:-/tmp}/print-mock-api.init.gradle.kts"
-curl -fsSL -o "$INIT" \
-  "https://raw.githubusercontent.com/modaal-agent/kotlin-ksp-mocks/<version>/gradle/print-mock-api.init.gradle.kts"
-./gradlew -I "$INIT" :<module>:printMockApi -q
+find . -name print-mock-api.init.gradle.kts -not -path '*/build/*'
+./gradlew -I gradle/print-mock-api.init.gradle.kts :<module>:printMockApi -q
 ```
 
-`<version>` is the mocks-processor version the module declares; each release tag publishes the
-Gradle init script at that path. For each interface in the module's `kspMocksTargets` the task prints
-`// <fqn>` and the whole generated `<Interface>Mock.kt` the test compilation writes. It edits no build
-file, compiles nothing of the module, and runs while `main` does not compile; add
-`-PmockApiTargets=<fqn>,<fqn>` to print interfaces not listed yet. It covers Kotlin/JVM,
-multiplatform and `testFixtures` modules — a `404`, the sandbox's hosts, module shapes, Android and
-failures are in [references/printing-members.md](references/printing-members.md).
+No path printed: do not download the script; adding it is the user's step, so give them
+[README §"Printing a mock"](https://github.com/modaal-agent/kotlin-ksp-mocks/blob/main/README.md#printing-a-mock).
+Meanwhile name the members from the tables above. Shapes, Android, failures:
+[references/printing-members.md](references/printing-members.md).
 
 ## Streams are channel-backed and count what they deliver
 
