@@ -1,41 +1,35 @@
 # Printing a mock without compiling the module
 
 `printMockApi` prints the mock the processor generates for each target. It is a Gradle init script,
-`gradle/print-mock-api.init.gradle.kts`, published in each release tag of
-[kotlin-ksp-mocks](https://github.com/modaal-agent/kotlin-ksp-mocks). Download it into the temporary
-directory and pass it with `-I`: it edits no build file, and nothing in the repository names it.
+`print-mock-api.init.gradle.kts`, which each release tag of
+[kotlin-ksp-mocks](https://github.com/modaal-agent/kotlin-ksp-mocks) publishes and the user adds to
+their repository, by default at `gradle/print-mock-api.init.gradle.kts`.
+[README §"Printing a mock"](https://github.com/modaal-agent/kotlin-ksp-mocks/blob/main/README.md#printing-a-mock)
+has the steps. The script is passed with `-I`, edits no build file, and no build file names it.
+
+## Finding the script
+
+```bash
+find . -name print-mock-api.init.gradle.kts -not -path '*/build/*'
+```
+
+When it prints nothing, the repository has no copy. Do not download one: the script runs inside the
+user's build, so adding it is the user's step. Give the user the README link above, and until then
+run the test-side KSP task and read the file it writes, as for an Android module below; that task
+compiles `main` first.
 
 ## The command
 
 ```bash
-VERSION=<version>   # the mocks-processor version the module declares
-INIT="${TMPDIR:-/tmp}/print-mock-api.init.gradle.kts"
-curl -fsSL -o "$INIT" \
-  "https://raw.githubusercontent.com/modaal-agent/kotlin-ksp-mocks/$VERSION/gradle/print-mock-api.init.gradle.kts"
+INIT=gradle/print-mock-api.init.gradle.kts   # the path find printed
 ./gradlew -I "$INIT" :<module>:printMockApi -q
 ```
 
-`<version>` is the version in the module's `dev.modaal:mocks-processor` line, or in the catalog entry
-that line names (`mocksProcessor` in `gradle/libs.versions.toml`). Whichever tag the file comes
-from, it runs the processor version the module declares, so the printed file matches the module's
-test compilation.
-
 Run the command from the directory that holds `gradlew`, and name the module whose build script
 wires the processor — the one that holds the tests. `-q` leaves the printed files and KSP's own
-diagnostics; without it Gradle's task lines surround them. Download the file once: each
-`./gradlew -I "$INIT"` run reads it from the temporary directory.
-
-When the download answers `404`, the tag `<version>` holds no file at that path. Take the newest tag
-instead:
-
-```bash
-VERSION="$(git ls-remote --tags --refs https://github.com/modaal-agent/kotlin-ksp-mocks.git \
-  | sed 's#.*refs/tags/##' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)"
-```
-
-Inside an agent sandbox the download needs network access to `raw.githubusercontent.com`, and the
-newest-tag lookup to `github.com`. Without either, run the test-side KSP task and read the file it
-writes, as for an Android module below; that task compiles `main` first.
+diagnostics; without it Gradle's task lines surround them. Whichever release tag the copy came from,
+it runs the processor version the module declares, so the printed file matches the module's test
+compilation.
 
 ## What it prints
 
@@ -106,7 +100,5 @@ find . -path '*/build/generated/ksp/debugUnitTest/*' -name '<Interface>Mock.kt'
 | `printMockApi: :<module> has no mocks-processor on <configurations>` | wire the processor into that module first (SKILL.md §"Wire it into the module whose tests need the mocks"), or name the module that holds the wiring |
 | `printMockApi: :<module> names no interface in kspMocksTargets` | add `-PmockApiTargets=<fqn>` to the command, or add the interface to `kspMocksTargets` |
 | `printMockApi: :<module> applies neither org.jetbrains.kotlin.jvm nor org.jetbrains.kotlin.multiplatform` | an Android module — see above |
-| `curl: (…) The requested URL returned error: 404` | the tag `<version>` holds no `gradle/print-mock-api.init.gradle.kts`; download it from the newest tag (above) |
-| `curl: (…) Could not resolve host: raw.githubusercontent.com` | the sandbox or the network refuses the host; allow `raw.githubusercontent.com`, or run the test-side KSP task (above) |
-| `Task 'printMockApi' not found in project ':<module>'` | the module does not apply `com.google.devtools.ksp`, or `-I` and the downloaded file's path are missing from the command |
-| `printMockApi: :<module> — <member> is not available in the applied plugin` | the KSP or Kotlin Gradle plugin the build applies has renamed a member the script reads by name. Run the test-side KSP task and read the generated file instead |
+| `Task 'printMockApi' not found in project ':<module>'` | the module does not apply `com.google.devtools.ksp`, or `-I` and the script's path are missing from the command |
+| `printMockApi: :<module> — <member> is not available in the applied plugin` | the KSP or Kotlin Gradle plugin the build applies has renamed a member the script reads by name. Run the test-side KSP task and read the generated file instead, and tell the user that a copy from a newer kotlin-ksp-mocks tag may read the new name (the README link above) |

@@ -32,8 +32,9 @@ tests in `mocks-processor` pin the vocabulary and the strings on purpose.
   four `references/` files. README.md §"Agent skill" lists the four channels
   it installs through.
 - `gradle/print-mock-api.init.gradle.kts` — the Gradle init script an
-  adopter's agent downloads from a release tag and passes with `-I` to run
-  `printMockApi`. It is code.
+  adopter adds to their repository from a release tag (README.md §"Printing
+  a mock"), and their agent passes with `-I` to run `printMockApi`. It is
+  code.
 - `.claude-plugin/marketplace.json` — the marketplace, whose one plugin is
   `skills/`. `skills/.claude-plugin/` holds that plugin's `plugin.json` and the
   icon its directory listing shows. The plugin root is `skills/`, so an install
@@ -82,9 +83,9 @@ tests in `mocks-processor` pin the vocabulary and the strings on purpose.
    `MockRenderer.kt` and `KspMocksProcessor.kt`, and the wiring it teaches
    against `receipt/build.gradle.kts`, so a rename in the renderer lands with
    the skill edit in the same commit. `scripts/check-print-mock-api.sh` runs
-   `gradle/print-mock-api.init.gradle.kts`, the init script the skill
-   downloads, on `:receipt` and fails unless it compiles nothing of the module
-   and prints the files the test compilation generated.
+   `gradle/print-mock-api.init.gradle.kts`, the init script the skill runs
+   from an adopter's repository, on `:receipt` and fails unless it compiles
+   nothing of the module and prints the files the test compilation generated.
 
 8. **A change under `skills/` raises the plugin's version in the same PR.**
    `skills/` is the root of the Claude Code plugin `kotlin-ksp-mocks`, and
@@ -102,12 +103,27 @@ tests in `mocks-processor` pin the vocabulary and the strings on purpose.
    plugin directory refuses a version from an organization it has not
    verified when a file under the plugin's root has another type, starts with
    `#!`, is a package manager's configuration file, or is not UTF-8. A tool
-   the skill runs lives outside `skills/`, is published by the release tag,
-   and is downloaded by the command the skill teaches:
-   `gradle/print-mock-api.init.gradle.kts`, fetched from
-   `raw.githubusercontent.com` at the tag equal to the module's processor
-   version, so it stays at that path. `scripts/check-skill.sh` fails (K15) on
-   a file under `skills/` the directory would refuse.
+   the skill runs lives outside `skills/` and is published by the release
+   tag: `gradle/print-mock-api.init.gradle.kts`, which README.md §"Printing a
+   mock" has the adopter fetch from that path at the tag equal to their
+   processor version, so it stays at that path. `scripts/check-skill.sh`
+   fails (K15) on a file under `skills/` the directory would refuse.
+
+10. **The skill fetches no code to run, and makes no lasting change the user
+    did not start.** The plugin directory's security scan refuses a plugin
+    whose text has the agent download code at run time and run it: it refused
+    plugin 1.1.0, whose `printMockApi` command was a `curl` of the init script
+    from `raw.githubusercontent.com` followed by `./gradlew -I`. Its
+    directory policy refuses a plugin that installs another skill, plugin or
+    marketplace, or changes the user's settings, without the user starting
+    it. A step of that kind is the user's: the skill names it and links the
+    instructions that carry it, as it links README.md §"Printing a mock" for
+    the init script, and runs a tool only from the adopter's repository.
+    `scripts/check-skill.sh` fails (K16) on a text file under `skills/` that
+    names a download to run (`curl -o`, `wget`, a pipe into a shell, a
+    `raw.githubusercontent.com` URL, a script applied from a URL), an install
+    of a skill pack, plugin or marketplace, `claude mcp add`, a global git
+    setting or hook, a shell startup file, or a Gradle `init.d` directory.
 
 ## Running the build
 

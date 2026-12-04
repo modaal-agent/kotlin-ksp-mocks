@@ -170,17 +170,44 @@ with no store: its fallback is `<prop>Channel`.
 Generic interfaces and `vararg` parameters fail generation with an explicit
 error. Interfaces only — the processor does not mock classes.
 
+## Printing a mock
+
+`printMockApi` prints the mock the processor generates for each of a module's
+targets — the bytes its test compilation writes — without compiling the
+module, so it runs while `main` does not compile. It is a Gradle init script,
+[`gradle/print-mock-api.init.gradle.kts`](gradle/print-mock-api.init.gradle.kts),
+which each release tag publishes. Add it to your repository once, from the tag
+equal to the processor version your build declares, and read it before you
+commit it:
+
+```bash
+curl -fsSL -o gradle/print-mock-api.init.gradle.kts \
+  https://raw.githubusercontent.com/modaal-agent/kotlin-ksp-mocks/<version>/gradle/print-mock-api.init.gradle.kts
+```
+
+It edits no build file and runs only when passed with `-I`:
+
+```bash
+./gradlew -I gradle/print-mock-api.init.gradle.kts :<module>:printMockApi -q
+```
+
+The script runs the processor version the module declares, so the copy keeps
+working when you move that version. When a later KSP or Kotlin Gradle plugin
+renames a member the script reads, the task fails with `printMockApi: :<module>
+— <member> is not available in the applied plugin`; replace the copy with the
+one from the newest tag. The [agent skill](#agent-skill) runs the script from
+your repository when it finds it there, and does not download it.
+
 ## Skill versions and checks
 
 The [agent skill](#agent-skill) teaches one Gradle init script,
 [`gradle/print-mock-api.init.gradle.kts`](gradle/print-mock-api.init.gradle.kts),
-which each release tag publishes and the skill downloads from
-`https://raw.githubusercontent.com/modaal-agent/kotlin-ksp-mocks/<version>/gradle/print-mock-api.init.gradle.kts`.
-`./gradlew -I <that file> :<module>:printMockApi -q` prints the mock generated
-for each of the module's targets — the bytes its test compilation writes —
-without compiling the module and without an edit to its build.
-`scripts/check-print-mock-api.sh` runs it on `:receipt` in CI. The plugin under
-`skills/` carries Markdown, JSON and its icon only.
+which an adopter adds to their repository ([Printing a mock](#printing-a-mock))
+and the skill runs from there. The skill downloads nothing it runs:
+`scripts/check-skill.sh` (K16) fails on a command under `skills/` that fetches
+code to run, installs another skill or plugin, or changes the user's settings.
+`scripts/check-print-mock-api.sh` runs the script on `:receipt` in CI. The
+plugin under `skills/` carries Markdown, JSON and its icon only.
 
 The plugin's version, in `skills/.claude-plugin/plugin.json`, is its own semver
 and changes only when a file under `skills/` changes (CONTRIBUTING.md, rule 8).

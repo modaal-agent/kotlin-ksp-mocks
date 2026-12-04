@@ -65,8 +65,9 @@ jobs:
         run: ./gradlew build --console=plain
 
       - name: printMockApi prints what the test compilation generated
-        # gradle/print-mock-api.init.gradle.kts, the init script the skill downloads from a release
-        # tag, run on :receipt and compared with receipt/build/generated/ksp/ from the step above.
+        # gradle/print-mock-api.init.gradle.kts, the init script an adopter adds from a release tag
+        # and the skill runs, run on :receipt and compared with receipt/build/generated/ksp/ from
+        # the step above.
         # `scripts/check-print-mock-api.sh --self-test` reds each check against a seeded
         # violation; run it locally when editing a check.
         run: scripts/check-print-mock-api.sh
